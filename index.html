@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Captionly - AI Video Captioning</title>
+    <meta name="description" content="In-browser auto-captioning app powered by AI">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>Captionly</h1>
+            <p>Auto-generate captions for your videos directly in the browser.</p>
+        </header>
+
+        <main class="card">
+            <div class="upload-section" id="upload-section">
+                <label for="video-upload" class="upload-btn">
+                    <span class="upload-icon">📁</span>
+                    <span>Select Video</span>
+                </label>
+                <input type="file" id="video-upload" accept="video/*" class="hidden-input">
+                <p id="file-name" class="file-name-display"></p>
+            </div>
+
+            <div class="video-preview-container" id="video-preview-container" style="display: none;">
+                <video id="video-preview" controls></video>
+            </div>
+
+            <div class="action-section">
+                <button id="generate-btn" class="primary-btn" disabled>Generate Captions</button>
+            </div>
+
+            <div class="progress-container" id="progress-container" style="display: none;">
+                <div class="progress-info">
+                    <span id="progress-status">Initializing AI...</span>
+                    <span id="progress-percentage">0%</span>
+                </div>
+                <div class="progress-bar-wrapper">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+            </div>
+
+            <div class="download-section" id="download-section" style="display: none;">
+                <a id="download-link" class="secondary-btn" download="captions.srt">Download Captions (.srt)</a>
+            </div>
+        </main>
+    </div>
+
+    <!-- External Libraries -->
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0"></script>
+    <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+    
+    <!-- Application Logic -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
