@@ -1,4 +1,6 @@
 // app.js
+import { loadModel, extractAudio, transcribe } from './transcribe.js';
+import { initFFmpeg, exportVideo } from './export.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     // UI Elements
@@ -84,26 +86,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 // 4. Call Transcription
                 progressLabel.innerText = 'Step 1/2: Transcribing video...';
                 
-                if (typeof window.transcribeVideo !== 'function') {
-                    throw new Error("transcribeVideo function is not defined. Ensure transcribe.js is loaded.");
-                }
-
-                // transcribeVideo is expected to return a Promise resolving to caption chunks
-                const captionChunks = await window.transcribeVideo(currentVideoFile, (progress) => {
-                    // map transcription progress (0-1) to 0-40% of total
-                    progressBar.value = progress * 40;
+                await loadModel((progress) => {
+                    if (progress.status === 'progress') {
+                        progressBar.value = (progress.loaded / progress.total) * 15;
+                    }
                 });
+                
+                progressLabel.innerText = 'Step 1/2: Extracting audio and transcribing...';
+                const audioData = await extractAudio(currentVideoFile);
+                const captionChunks = await transcribe(audioData);
+                progressBar.value = 40;
 
                 // 5. Call Export
                 progressLabel.innerText = 'Step 2/2: Exporting video with burnt-in captions (this may take a while)...';
                 progressBar.value = 40;
 
-                if (typeof window.exportVideo !== 'function') {
-                    throw new Error("exportVideo function is not defined. Ensure export.js is loaded.");
-                }
-
-                // exportVideo is expected to return a Promise resolving to an MP4 Blob
-                const finalVideoBlob = await window.exportVideo(currentVideoFile, captionChunks, captionStyle, (progress) => {
+                await initFFmpeg();
+                const finalVideoBlob = await exportVideo(currentVideoFile, captionChunks, captionStyle, (progress) => {
                     // map export progress (0-1) to 40-100% of total
                     progressBar.value = 40 + (progress * 60);
                 });
